@@ -122,7 +122,11 @@ export class TableView {
     this.nextArmed = false;
     this.lastDiscard = null;   // seat wind index of the latest discard
     this.botLabel = '';
+    this.handBefore = [null, null, null, null]; // concealed tiles (sorted) when each seat last drew or called
+    this.lastSlot = [null, null, null, null];   // index in that hand of the last 手出し
   }
+
+  get tedashiOn() { return this.settings.tedashi === 'on'; }
 
   attach(game) {
     this.game = game;
@@ -140,6 +144,8 @@ export class TableView {
 
   redraw() {
     this.lastDiscard = null;
+    this.handBefore = [null, null, null, null];
+    this.lastSlot = [null, null, null, null];
     this.clearPrompt();
     this.closeDialog();
     this.render();
@@ -147,11 +153,31 @@ export class TableView {
 
   update(paipu) {
     if (!paipu) { this.render(); return; }
-    if (paipu.dapai) this.lastDiscard = paipu.dapai.l;
+    if (paipu.dapai) {
+      this.lastDiscard = paipu.dapai.l;
+      this._noteDiscard(paipu.dapai);
+    }
+    const drew = paipu.zimo || paipu.gangzimo || paipu.fulou;
+    if (drew) this.handBefore[drew.l] = handTiles(this.model.shoupai[drew.l]).tiles;
     if (paipu.fulou) this.lastDiscard = null;
     this.render();
     if (paipu.hule) this.showHule(paipu.hule);
     if (paipu.pingju) this.showPingju(paipu.pingju);
+  }
+
+  // Where in the (sorted) hand did a 手出し come from? A player at a real table
+  // sees this too: the gap the tile leaves in a sorted hand.
+  _noteDiscard(d) {
+    if (d.p.includes('_')) return;               // ツモ切り: hand untouched
+    const before = this.handBefore[d.l];
+    if (!before) return;
+    const p = d.p.slice(0, 2);
+    let i = before.indexOf(p);
+    if (i < 0) {
+      const plainP = p[0] + (p[1] === '0' ? '5' : p[1]);
+      i = before.findIndex(t => t[0] + (t[1] === '0' ? '5' : t[1]) === plainP);
+    }
+    if (i >= 0) this.lastSlot[d.l] = i;
   }
 
   say(name, l) {
@@ -174,7 +200,7 @@ export class TableView {
       const l = this._l(pos);
       this._plate(pos, l);
       this._river(pos, l);
-      if (pos !== 0) this._melds(pos, l);
+      if (pos !== 0) { this._melds(pos, l); this._backs(pos, l); }
     }
     this._info();
     this._hand();
@@ -192,6 +218,25 @@ export class TableView {
     plate.append(el('div', 'score', String(model.defen[id])));
   }
 
+  _backs(pos, l) {
+    const box = $('backs-' + pos);
+    box.replaceChildren();
+    if (!this.tedashiOn) return;
+    const sp = this.model.shoupai[l];
+    const { tiles, zimo } = handTiles(sp);
+    const n = tiles.length;
+    const slot = this.lastSlot[l];
+    for (let i = 0; i < n; i++) {
+      box.append(el('div', 'bk' + (i === Math.min(slot ?? -1, n - 1) && slot != null ? ' hit' : '')));
+    }
+    if (zimo) {
+      const d = el('div', 'bk');
+      d.style.marginLeft = '6px';
+      box.append(d);
+    }
+    box.setAttribute('aria-label', `${NAMES[pos]}の手牌 ${n + (zimo ? 1 : 0)}枚`);
+  }
+
   _river(pos, l) {
     const box = $('river-' + pos);
     box.replaceChildren();
@@ -204,6 +249,9 @@ export class TableView {
       const p = raw.slice(0, 2);
       const node = sideways ? sideEl(p) : tileEl(p);
       sideways = false;
+      if (this.tedashiOn && raw.includes('_')) {
+        (node.classList.contains('tile') ? node : node.firstChild).append(el('span', 'bd', 'ツ'));
+      }
       box.append(node);
       lastNode = node;
     }
@@ -214,6 +262,14 @@ export class TableView {
     const box = $('melds-' + pos);
     box.replaceChildren();
     for (const m of this.model.shoupai[l]._fulou) box.append(meldEl(m));
+    // Draw opponents' melds large, and shrink them only if they would not fit
+    // (four melds, or several kans).
+    let tw = pos === 2 ? 38 : 46;
+    box.style.setProperty('--tw', tw + 'px');
+    while (tw > 22 && (box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1)) {
+      tw -= 2;
+      box.style.setProperty('--tw', tw + 'px');
+    }
   }
 
   _info() {

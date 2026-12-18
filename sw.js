@@ -1,6 +1,6 @@
 // Service worker: keeps every file of the app (including the AI model) on the device,
 // so the game opens and plays without a network connection after the first visit.
-const CACHE = 'hitori-mahjong-v1';
+const CACHE = 'hitori-mahjong-v4';
 const ASSETS = [
   './',
   'css/app.css',
