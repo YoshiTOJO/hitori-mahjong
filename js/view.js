@@ -293,15 +293,19 @@ export class TableView {
     box.replaceChildren();
     const { tiles, zimo } = handTiles(shoupai);
     const ps = this.promptState;
+    let idx = 0;
+    // Identical tiles share a key (what gets discarded), so the selection is
+    // tracked by position: only the tile actually tapped slides up.
     const add = (p, drawn) => {
       const key = drawn ? p + '_' : p;
       const b = tileEl(p, 'button');
       b.type = 'button';
+      b.dataset.idx = String(idx++);
       if (drawn) b.classList.add('drawn');
       if (ps) {
         if (ps.allowed.includes(key)) b.dataset.key = key;
         else b.classList.add('off');
-        if (this.picked === key && ps.allowed.includes(key)) b.classList.add('picked');
+        if (this.picked === b.dataset.idx && ps.allowed.includes(key)) b.classList.add('picked');
       }
       box.append(b);
     };
@@ -345,12 +349,13 @@ export class TableView {
     const tile = target.closest('.tile');
     if (!ps || !ps.onDiscard || !tile || !tile.dataset.key) return;
     const key = tile.dataset.key;
-    if (this.settings.tap === 1 || this.picked === key) {
+    const idx = tile.dataset.idx;
+    if (this.settings.tap === 1 || this.picked === idx) {
       const run = ps.onDiscard;
       this.clearPrompt();
       run(key);
     } else {
-      this.picked = key;
+      this.picked = idx;
       this._hand();
     }
   }
