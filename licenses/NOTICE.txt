@@ -1,0 +1,26 @@
+ひとり麻雀 — third-party notices
+================================
+
+AI model weights
+  Miai Mahjong by nanomena — https://riichi.miai.moe/
+  File: models/riichi-4p-2612.part0.wasm + part1.wasm (the unmodified file
+  riichi-4p-2612.safetensors from Miai Riichi Viewer 0.90.build261217, split in two
+  and wrapped as WebAssembly data modules for hosting; joined byte-for-byte at load time,
+  SHA-256 00c647edef44bccef45b5df36ee5f2181fc6070bd26253968461dcb3892bae04).
+  Licensed under the Miai Model License 1.0 — see MODEL-LICENSE.txt.
+  Copyright (c) 2026 nanomena.
+  The "ふつう" level picks among the model's own candidate moves; the weights are not changed.
+
+Inference engine
+  Mikiri by nanomena — https://github.com/nanomena/mikiri
+  MIT License — see Mikiri-MIT.txt. Built to WebAssembly from tag v2612 sources
+  (engine/mikiri.wasm, engine/mikiri.js) with a small custom loader (engine/worker.js).
+
+Rules engine and lightweight AI
+  @kobalab/majiang-core 1.4.1 and @kobalab/majiang-ai 1.3.0 (電脳麻将)
+  Copyright (c) 2021 Satoshi Kobayashi. MIT License — see majiang-MIT.txt.
+  Bundled unmodified in js/vendor/majiang.js.
+
+Tile artwork
+  FluffyStuff riichi-mahjong-tiles — https://github.com/FluffyStuff/riichi-mahjong-tiles
+  Public domain (CC0 1.0). Files in tiles/.

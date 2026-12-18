@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ひとり麻雀</title>
+<meta name="claude:search" content="ひとり麻雀 is a single-player Japanese riichi mahjong table: one person plays a full game against three computer opponents. Tiles are drawn large on a green felt table with big Japanese call buttons for pon, chi, kan, riichi, ron and tsumo. No ads, no accounts, no online opponents; the opponents can use the open-source Miai Mahjong AI running on the device.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ひとり麻雀">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f4a3c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div id="fit">
+<div id="stage">
+
+  <!-- ===== Start screen ===== -->
+  <section id="start" class="screen">
+    <div class="start-card">
+      <h1>ひとり麻雀</h1>
+      <p class="lead">コンピュータ3人と打つ、広告なしの四人麻雀</p>
+
+      <div class="opt">
+        <div class="opt-label">対局の長さ</div>
+        <div class="seg" id="opt-length" role="group" aria-label="対局の長さ">
+          <button type="button" data-v="1">東風戦</button>
+          <button type="button" data-v="2">半荘戦</button>
+        </div>
+      </div>
+
+      <div class="opt">
+        <div class="opt-label">相手の強さ</div>
+        <div class="seg" id="opt-level" role="group" aria-label="相手の強さ">
+          <button type="button" data-v="easy">やさしい</button>
+          <button type="button" data-v="soft">ふつう</button>
+          <button type="button" data-v="strong">つよい</button>
+        </div>
+        <div class="opt-note" id="level-note"></div>
+      </div>
+
+      <div class="opt">
+        <div class="opt-label">進行の速さ</div>
+        <div class="seg" id="opt-speed" role="group" aria-label="進行の速さ">
+          <button type="button" data-v="4">ゆっくり</button>
+          <button type="button" data-v="2">ふつう</button>
+          <button type="button" data-v="1">はやい</button>
+        </div>
+      </div>
+
+      <div class="opt">
+        <div class="opt-label">牌の捨て方</div>
+        <div class="seg" id="opt-tap" role="group" aria-label="牌の捨て方">
+          <button type="button" data-v="2">2回タップ（選んで確認）</button>
+          <button type="button" data-v="1">1回タップ</button>
+        </div>
+      </div>
+
+      <div id="engine-status" class="engine-status" aria-live="polite">
+        <div class="bar"><div class="bar-fill" id="engine-bar"></div></div>
+        <div id="engine-text">強いAI（Miai）を準備しています…</div>
+      </div>
+
+      <button type="button" id="btn-start" class="btn big primary">対局開始</button>
+      <button type="button" id="btn-credits" class="linklike">ルール・クレジット</button>
+    </div>
+  </section>
+
+  <!-- ===== Table ===== -->
+  <section id="table" class="screen" hidden>
+
+    <div id="plate-2" class="plate"></div>
+    <div id="melds-2" class="melds"></div>
+    <button type="button" id="btn-menu" class="btn small ghost">メニュー</button>
+
+    <div id="mid">
+      <div class="col side">
+        <div id="plate-3" class="plate"></div>
+        <div id="river-3" class="river side-river"></div>
+        <div id="melds-3" class="melds"></div>
+      </div>
+      <div class="col center">
+        <div id="river-2" class="river mid-river"></div>
+        <div id="info">
+          <div class="info-round">
+            <div id="info-ju" class="ju"></div>
+            <div id="info-sub" class="sub"></div>
+          </div>
+          <div class="info-dora">
+            <div class="label">ドラ</div>
+            <div id="info-dora" class="dora-tiles"></div>
+          </div>
+          <div class="info-wall">
+            <div class="label">残り</div>
+            <div id="info-left" class="left"></div>
+          </div>
+        </div>
+        <div id="river-0" class="river mid-river"></div>
+      </div>
+      <div class="col side">
+        <div id="plate-1" class="plate"></div>
+        <div id="river-1" class="river side-river"></div>
+        <div id="melds-1" class="melds"></div>
+      </div>
+    </div>
+
+    <div id="bar">
+      <div id="plate-0" class="plate"></div>
+      <div id="hint" class="hint" aria-live="polite"></div>
+      <div id="actions" class="actions"></div>
+    </div>
+
+    <div id="handrow">
+      <div id="hand" class="hand"></div>
+      <div id="melds-0" class="melds mine"></div>
+    </div>
+
+    <div id="say-0" class="say"></div>
+    <div id="say-1" class="say"></div>
+    <div id="say-2" class="say"></div>
+    <div id="say-3" class="say"></div>
+  </section>
+
+  <!-- ===== Dialogs ===== -->
+  <div id="dialog" class="dialog" hidden>
+    <div class="dialog-card" id="dialog-card"></div>
+  </div>
+
+</div>
+</div>
+
+<div id="rotate" hidden>
+  <div>iPad を横向きにしてください</div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
