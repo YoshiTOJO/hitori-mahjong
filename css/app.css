@@ -367,3 +367,42 @@ button { font: inherit; color: inherit; }
 .tedashi-on #melds-2 { left: 672px; width: 368px; gap: 6px; }
 .backs .bk { width: 17px; height: 23px; border-radius: 2px; background: var(--tile-back); box-shadow: 0 2px 0 #8a5a10; }
 .backs .bk.hit { background: var(--gold); box-shadow: 0 2px 0 #8a5a10, 0 0 0 2px #fff; }
+
+/* ---------- Wide layout: phones in landscape (1660×768) ----------
+   Opponents' rivers and melds sit side by side, the centre column is a little
+   shorter, and your own hand uses the extra width for larger tiles. */
+body.wide #stage { width: 1660px; height: 768px; }
+body.wide #mid {
+  left: 24px; top: 60px; width: 1612px; height: 508px;
+  grid-template-columns: 576px 417px 576px; column-gap: 21.5px;
+}
+body.wide .col.side {
+  display: grid; grid-template-columns: 317px 1fr; grid-template-rows: auto auto 268px;
+  column-gap: 16px; row-gap: 8px; align-content: start;
+}
+body.wide .col.side .plate { grid-column: 1 / -1; grid-row: 1; }
+body.wide .col.side .backs { grid-column: 1 / -1; grid-row: 2; }
+body.wide .col.side .side-river { grid-column: 1; grid-row: 3; height: 268px; }
+body.wide .col.side .melds { grid-column: 2; grid-row: 3; height: 268px; padding-top: 0; }
+body.wide .mid-river { --tw: 46px; height: 190px; }
+body.wide #info { height: 110px; }
+body.wide #plate-2 { left: 622px; }
+body.wide.tedashi-on #plate-2, body.wide .tedashi-on #plate-2 { left: 376px; }
+body.wide .backs.top { left: 622px; top: 18px; }
+body.wide #melds-2 { left: 872px; width: 420px; }
+body.wide .tedashi-on #melds-2 { left: 904px; width: 420px; }
+body.wide #bar { top: 576px; height: 60px; }
+body.wide #handrow { top: 638px; height: 126px; }
+body.wide .hand { --tw: 84px; }
+body.wide #say-0 { top: 470px; }
+body.wide #say-1 { right: 200px; top: 220px; }
+body.wide #say-3 { left: 200px; top: 220px; }
+body.wide #say-2 { top: 90px; }
+body.wide .dialog-card { max-height: 740px; padding: 18px 34px 20px; gap: 12px; }
+body.wide #start { align-items: flex-start; padding-top: 8px; }
+body.wide .start-card { gap: 6px; padding: 10px 44px 8px; }
+body.wide .start-card h1 { font-size: 40px; }
+body.wide .lead { margin: -6px 0 0; }
+body.wide .seg button { padding: 9px 10px; }
+body.wide .opt-note { min-height: 0; }
+body.wide #btn-start { padding: 10px 44px; }

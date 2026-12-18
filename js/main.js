@@ -61,13 +61,23 @@ function bindSeg(id, key, parse) {
 
 // ---- screen fitting -----------------------------------------------------------
 
+// Two table layouts: the iPad one (1180×820), and a wide one (1660×768) for
+// phones held sideways, whose screens are about twice as wide as they are tall.
+// The whole table is then scaled as one piece to fit the screen.
 function fit() {
-  const s = Math.min(window.innerWidth / 1180, window.innerHeight / 820);
+  const w = window.innerWidth, h = window.innerHeight;
+  const wide = w / h >= 1.75;
+  const W = wide ? 1660 : 1180, H = wide ? 768 : 820;
+  const changed = document.body.classList.contains('wide') !== wide;
+  document.body.classList.toggle('wide', wide);
+  const s = Math.min(w / W, h / H);
   const stage = $('stage');
   stage.style.transformOrigin = '50% 50%';
   stage.style.transform = `translate(-50%, -50%) scale(${s})`;
-  $('rotate').hidden = !(window.innerHeight > window.innerWidth * 1.15);
+  $('rotate').hidden = !(h > w * 1.15);
+  if (changed && typeof onLayoutChange === 'function') onLayoutChange();
 }
+let onLayoutChange = null;
 window.addEventListener('resize', fit);
 window.addEventListener('orientationchange', fit);
 fit();
@@ -150,6 +160,7 @@ function refreshStart() {
 
 const view = new TableView(Majiang, settings);
 view.bindHand();
+onLayoutChange = () => { if (current) view.render(); };
 let current = null;   // { game, human }
 
 function show(screen) {

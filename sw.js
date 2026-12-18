@@ -2,7 +2,7 @@
 // App code (pages, scripts, styles) is fetched fresh from the network whenever there is one,
 // so a new version shows on the next visit; the large, unchanging files (AI model, engine,
 // tile pictures) come straight from the device.
-const CACHE = 'hitori-mahjong-v5';
+const CACHE = 'hitori-mahjong-v6';
 const ASSETS = [
   './',
   'css/app.css',
