@@ -61,6 +61,15 @@
         </div>
       </div>
 
+      <div class="opt">
+        <div class="opt-label">手出し表示</div>
+        <div class="seg" id="opt-tedashi" role="group" aria-label="手出し・ツモ切りの表示">
+          <button type="button" data-v="off">表示しない</button>
+          <button type="button" data-v="on">表示する</button>
+        </div>
+        <div class="opt-note" id="tedashi-note"></div>
+      </div>
+
       <div id="engine-status" class="engine-status" aria-live="polite">
         <div class="bar"><div class="bar-fill" id="engine-bar"></div></div>
         <div id="engine-text">強いAI（Miai）を準備しています…</div>
@@ -74,6 +83,7 @@
   <!-- ===== Table ===== -->
   <section id="table" class="screen" hidden>
 
+    <div id="backs-2" class="backs top"></div>
     <div id="plate-2" class="plate"></div>
     <div id="melds-2" class="melds"></div>
     <button type="button" id="btn-menu" class="btn small ghost">メニュー</button>
@@ -81,6 +91,7 @@
     <div id="mid">
       <div class="col side">
         <div id="plate-3" class="plate"></div>
+        <div id="backs-3" class="backs"></div>
         <div id="river-3" class="river side-river"></div>
         <div id="melds-3" class="melds"></div>
       </div>
@@ -104,6 +115,7 @@
       </div>
       <div class="col side">
         <div id="plate-1" class="plate"></div>
+        <div id="backs-1" class="backs"></div>
         <div id="river-1" class="river side-river"></div>
         <div id="melds-1" class="melds"></div>
       </div>

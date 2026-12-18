@@ -24,7 +24,7 @@ const LEVEL_NOTE = {
 
 // ---- settings ---------------------------------------------------------------
 
-const settings = { length: 1, level: 'soft', speed: 2, tap: 2 };
+const settings = { length: 1, level: 'soft', speed: 2, tap: 2, tedashi: 'off' };
 try {
   const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
   if (saved && typeof saved === 'object') {
@@ -32,6 +32,7 @@ try {
     if (['easy', 'soft', 'strong'].includes(saved.level)) settings.level = saved.level;
     if ([1, 2, 4].includes(saved.speed)) settings.speed = saved.speed;
     if ([1, 2].includes(saved.tap)) settings.tap = saved.tap;
+    if (['off', 'on'].includes(saved.tedashi)) settings.tedashi = saved.tedashi;
   }
 } catch (e) { /* storage unavailable: defaults */ }
 
@@ -136,6 +137,9 @@ function refreshStart() {
     b.disabled = engineState === 'failed' && b.dataset.v !== 'easy';
   }
   $('level-note').textContent = LEVEL_NOTE[settings.level];
+  $('tedashi-note').textContent = settings.tedashi === 'on'
+    ? '河の「ツ」はツモ切り。相手の手牌の金色は、直前に手出しした位置です。'
+    : '';
   const waiting = settings.level !== 'easy' && engineState === 'loading';
   const btn = $('btn-start');
   btn.disabled = waiting;
@@ -188,6 +192,7 @@ async function startGame() {
   view.botLabel = !live ? '軽いAI（電脳麻将）' : settings.level === 'soft' ? 'Miai（ゆるめ）' : 'Miai';
   current = { game, human, players };
   window.__mahjong = current;   // for testing in the browser console
+  $('table').classList.toggle('tedashi-on', settings.tedashi === 'on');
   show('table');
   game.kaiju();
 }
@@ -247,6 +252,7 @@ bindSeg('opt-length', 'length', Number);
 paintLevel = bindSeg('opt-level', 'level', String);
 bindSeg('opt-speed', 'speed', Number);
 bindSeg('opt-tap', 'tap', Number);
+bindSeg('opt-tedashi', 'tedashi', String);
 $('btn-start').addEventListener('click', startGame);
 $('btn-credits').addEventListener('click', showCredits);
 $('btn-menu').addEventListener('click', () => {
