@@ -18,6 +18,7 @@ export class BotPlayer extends AI {
     this.random = opts.random || Math.random;
     this.onEngineError = opts.onEngineError || null;
     this.timeoutMs = opts.timeoutMs || 30000;
+    this.gen = this.engine ? this.engine.gen : 0;
     this.stats = { decisions: 0, engine: 0, fallback: 0, mismatch: [] };
     this._out = [];
     this._broken = false;
@@ -47,9 +48,9 @@ export class BotPlayer extends AI {
     const events = this._out;
     this._out = [];
     if (!this.usesEngine) return Promise.resolve(null);
-    return this.engine.feed(this._id, events, want).catch((err) => {
+    return this.engine.feed(this._id, events, want, this.gen).catch((err) => {
       this._broken = true;
-      if (this.onEngineError) this.onEngineError(this._id, err);
+      if (this.onEngineError && !err.stale) this.onEngineError(this._id, err);
       return null;
     });
   }
@@ -224,7 +225,7 @@ export class BotPlayer extends AI {
     Promise.race([this._flush(true), timeout]).then((res) => {
       if (res === 'timeout') {
         this._broken = true;
-        if (this.onEngineError) this.onEngineError(this._id, new Error('engine timed out'));
+        if (this.onEngineError && this.gen === this.engine.gen) this.onEngineError(this._id, new Error('engine timed out'));
         res = null;
       }
       let reply = res ? this._pick(kind, options, res) : null;

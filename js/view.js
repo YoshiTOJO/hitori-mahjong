@@ -140,9 +140,20 @@ export class TableView {
 
   // ---- hooks called by the game ----------------------------------------
 
-  kaiju() { this.closeDialog(); }
+  kaiju() { this.closeDialog(); this.clearSay(); }
+
+  // Hide the big ポン/チー/ロン call-outs. A call-out left with its animation class
+  // would replay when the table is shown again, e.g. at the start of the next game.
+  clearSay() {
+    for (let pos = 0; pos < 4; pos++) {
+      const box = $('say-' + pos);
+      box.classList.remove('show');
+      box.textContent = '';
+    }
+  }
 
   redraw() {
+    this.clearSay();
     this.lastDiscard = null;
     this.handBefore = [null, null, null, null];
     this.lastSlot = [null, null, null, null];
@@ -187,6 +198,7 @@ export class TableView {
     box.classList.remove('show');
     void box.offsetWidth;
     box.classList.add('show');
+    box.addEventListener('animationend', () => box.classList.remove('show'), { once: true });
   }
 
   summary(paipu) { this.showSummary(paipu); }

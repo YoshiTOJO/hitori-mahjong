@@ -192,6 +192,7 @@ async function startGame() {
       engine: live ? engine : null,
       soften: settings.level === 'soft',
       onEngineError: () => {
+        if (!current || current.players !== players) return;   // an abandoned game
         $('hint').textContent = 'Miai の計算でエラーが起きたため、この相手は軽いAIに切り替えました。';
       },
     }));
@@ -211,6 +212,7 @@ async function startGame() {
 function endGame(game) {
   if (!current || current.game !== game) return;
   current = null;
+  view.clearSay();
   view.closeDialog();
   show('start');
   refreshStart();
@@ -222,6 +224,8 @@ function abandon() {
   human.active = false;
   game.view = null;
   game.stop(() => {});
+  clearTimeout(game._timeout_id);   // don't wait for the turn timer
+  view.clearSay();
   current = null;
   if (engine && engineState === 'ready') engine.closeAll().catch(() => {});
   view.onNext = null;

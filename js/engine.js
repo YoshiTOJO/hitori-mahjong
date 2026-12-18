@@ -17,6 +17,7 @@ export class BotEngine {
     this.pending = new Map();
     this.onProgress = null;     // (loadedBytes, totalBytes) for the first worker
     this.onWorkers = null;      // (readyCount, wantedCount)
+    this.gen = 0;               // game generation: raised by closeAll()
   }
 
   get readyCount() { return this.workers.filter(w => w.ready).length; }
@@ -107,7 +108,13 @@ export class BotEngine {
   // Send game events for one seat. With want=true the promise resolves with the
   // engine's decision after the last event; otherwise the events are processed in
   // the background and nothing is awaited.
-  feed(seat, events, want) {
+  feed(seat, events, want, gen = this.gen) {
+    // Bots of a game that has been abandoned must not reach the new game's sessions.
+    if (gen !== this.gen) {
+      const err = new Error('stale game');
+      err.stale = true;
+      return Promise.reject(err);
+    }
     const entry = this.seatWorker[seat];
     if (!entry) return Promise.reject(new Error('no session for seat ' + seat));
     if (entry.dead) return Promise.reject(new Error('engine worker stopped'));
@@ -117,6 +124,7 @@ export class BotEngine {
   }
 
   closeAll() {
+    this.gen++;
     this.seatWorker = {};
     return Promise.all(this.workers.filter(w => w.ready)
       .map(w => this._call(w, { type: 'closeAll' }, true)));
