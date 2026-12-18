@@ -373,7 +373,7 @@ button { font: inherit; color: inherit; }
    shorter, and your own hand uses the extra width for larger tiles. */
 body.wide #stage { width: 1660px; height: 768px; }
 body.wide #mid {
-  left: 24px; top: 60px; width: 1612px; height: 508px;
+  left: 24px; top: 60px; width: 1612px; height: 500px;
   grid-template-columns: 576px 417px 576px; column-gap: 21.5px;
 }
 body.wide .col.side {
@@ -384,16 +384,17 @@ body.wide .col.side .plate { grid-column: 1 / -1; grid-row: 1; }
 body.wide .col.side .backs { grid-column: 1 / -1; grid-row: 2; }
 body.wide .col.side .side-river { grid-column: 1; grid-row: 3; height: 268px; }
 body.wide .col.side .melds { grid-column: 2; grid-row: 3; height: 268px; padding-top: 0; }
-body.wide .mid-river { --tw: 46px; height: 190px; }
+body.wide .mid-river { --tw: 46px; height: 186px; }
 body.wide #info { height: 110px; }
 body.wide #plate-2 { left: 622px; }
 body.wide.tedashi-on #plate-2, body.wide .tedashi-on #plate-2 { left: 376px; }
 body.wide .backs.top { left: 622px; top: 18px; }
 body.wide #melds-2 { left: 872px; width: 420px; }
 body.wide .tedashi-on #melds-2 { left: 904px; width: 420px; }
-body.wide #bar { top: 576px; height: 60px; }
-body.wide #handrow { top: 638px; height: 126px; }
-body.wide .hand { --tw: 84px; }
+body.wide #bar { top: 566px; height: 62px; }
+body.wide .actions .btn { height: 60px; }
+body.wide #handrow { top: 630px; height: 136px; justify-content: center; gap: 28px; }
+body.wide .hand { --tw: 96px; }
 body.wide #say-0 { top: 470px; }
 body.wide #say-1 { right: 200px; top: 220px; }
 body.wide #say-3 { left: 200px; top: 220px; }
@@ -406,3 +407,4 @@ body.wide .lead { margin: -6px 0 0; }
 body.wide .seg button { padding: 9px 10px; }
 body.wide .opt-note { min-height: 0; }
 body.wide #btn-start { padding: 10px 44px; }
+body.wide .melds.mine { padding-bottom: 4px; gap: 14px; }

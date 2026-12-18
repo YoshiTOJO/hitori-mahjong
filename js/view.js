@@ -316,6 +316,25 @@ export class TableView {
     const melds = $('melds-0');
     melds.replaceChildren();
     for (const m of shoupai._fulou) melds.append(meldEl(m));
+    this._fitMyMelds(box, melds);
+  }
+
+  // Wide (phone) layout: your melds are drawn nearly as large as your hand, and
+  // shrink only as far as needed for hand + melds to fit side by side (four
+  // melds, kans) and for an added kan's stacked tiles to fit the row's height.
+  _fitMyMelds(hand, melds) {
+    melds.style.removeProperty('--tw');
+    if (!document.body.classList.contains('wide') || !melds.children.length) return;
+    const row = $('handrow');
+    const gap = 28, maxH = row.clientHeight - 4;
+    let tw = 80;
+    const fits = () => hand.offsetWidth + gap + melds.offsetWidth <= row.clientWidth
+                    && melds.scrollHeight <= maxH;
+    melds.style.setProperty('--tw', tw + 'px');
+    while (tw > 44 && !fits()) {
+      tw -= 2;
+      melds.style.setProperty('--tw', tw + 'px');
+    }
   }
 
   // ---- the player's decisions -------------------------------------------
