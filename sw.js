@@ -1,6 +1,8 @@
-// Service worker: keeps every file of the app (including the AI model) on the device,
-// so the game opens and plays without a network connection after the first visit.
-const CACHE = 'hitori-mahjong-v4';
+// Service worker: keeps every file of the app on the device so it also plays offline.
+// App code (pages, scripts, styles) is fetched fresh from the network whenever there is one,
+// so a new version shows on the next visit; the large, unchanging files (AI model, engine,
+// tile pictures) come straight from the device.
+const CACHE = 'hitori-mahjong-v5';
 const ASSETS = [
   './',
   'css/app.css',
@@ -65,8 +67,13 @@ const ASSETS = [
   'tiles/Ton.svg',
 ];
 
+const LARGE = /\/(models|tiles)\/|mikiri\.wasm$/;
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's own HTTP cache, so no stale copy is stored.
+  e.waitUntil(caches.open(CACHE)
+    .then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -77,7 +84,21 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (LARGE.test(new URL(req.url).pathname)) {
+    e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)));
+    return;
+  }
+  // Network first, with the saved copy as the offline fallback.
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
+    fetch(req, { cache: 'no-cache' })
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true })));
 });
